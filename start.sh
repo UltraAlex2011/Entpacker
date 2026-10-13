@@ -9,8 +9,9 @@ ARG="${1:+$(realpath -m "$1")}"
 GAST="${XDG_RUNTIME_DIR:-/tmp}/programm-gastgeber"
 if [ -r "$GAST" ]; then
     oeffnen="$(sed -n 's/^oeffnen=//p' "$GAST")"
+    # Antwort "true" = die Shell kennt das Programm und zeigt es
     # shellcheck disable=SC2086 # Befehl samt Argumenten, Pfade ohne Leerzeichen
-    [ -n "$oeffnen" ] && $oeffnen "$ID" "$ARG" >/dev/null 2>&1 && exit 0
+    [ -n "$oeffnen" ] && [ "$($oeffnen "$ID" "$ARG" 2>/dev/null)" = true ] && exit 0
 fi
 export PROGRAMM_ARGUMENT="$ARG"
 QS="$HOME/.config/quickshell/scripts/qs"
