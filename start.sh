@@ -1,0 +1,18 @@
+#!/bin/sh
+# Entpacker oeffnen, optional mit Argument (z.B. einer Datei). Zuerst die
+# laufende Shell fragen (Gastgeber-Datei, Werkstatt/Doku/Vertrag.md) - dann
+# erscheint das Programm in ihrem Stil, in der A-Shell in der Notch. Gibt es
+# keine Shell, eigenes Fenster.
+ID=entpacker
+HIER="$(dirname "$(realpath "$0")")"
+ARG="${1:+$(realpath -m "$1")}"
+GAST="${XDG_RUNTIME_DIR:-/tmp}/programm-gastgeber"
+if [ -r "$GAST" ]; then
+    oeffnen="$(sed -n 's/^oeffnen=//p' "$GAST")"
+    # shellcheck disable=SC2086 # Befehl samt Argumenten, Pfade ohne Leerzeichen
+    [ -n "$oeffnen" ] && $oeffnen "$ID" "$ARG" >/dev/null 2>&1 && exit 0
+fi
+export PROGRAMM_ARGUMENT="$ARG"
+QS="$HOME/.config/quickshell/scripts/qs"
+[ -x "$QS" ] || QS=quickshell
+exec "$QS" -p "$HIER/fenster" -d
