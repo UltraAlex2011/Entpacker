@@ -28,6 +28,8 @@ Singleton {
     readonly property color textMuted: c.textMuted || "#adadad"
     // Glas der Shell: nur fuer das eigene Fenster, eingebettet malt die Shell
     readonly property color glass: c.glass || Qt.rgba(surface.r, surface.g, surface.b, 0.85)
+    // Flüssigglas der Shell liegt unter dem Fenster: dann pures Glas
+    readonly property bool glasPur: !!c.glasPur
     readonly property color line: c.line || Qt.rgba(textMuted.r, textMuted.g, textMuted.b, 0.2)
     readonly property int lineWidth: c.lineWidth || 1
     readonly property int radius: pixel ? 0 : c.radius !== undefined ? c.radius : 14
