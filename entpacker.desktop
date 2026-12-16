@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Entpacker
-Comment=Archive entpacken (zip, rar, 7z, tar, ...)
+Comment=Extract archives (zip, rar, 7z, tar, ...)
 Exec=sh -c '"$HOME/Programme/Entpacker/start.sh" "$1"' entpacker %f
 Icon=package-x-generic
 Terminal=false

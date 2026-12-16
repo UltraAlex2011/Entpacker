@@ -1,9 +1,9 @@
 import QtQuick
 
-// Terminal-Rahmen: 1-px-Linie, Titel und Zusatz in der oberen Kante (wie
-// ncurses-Boxen). Die Kante hat dort eine echte Luecke statt eines Flickens
-// in Hintergrundfarbe - so sitzt der Rahmen auf jedem Material (Glas, Schwarz,
-// deckend), auch eingebettet in die Notch.
+// Terminal frame: 1 px line, title and extra text in the top edge (like
+// ncurses boxes). The edge has a real gap there instead of a patch in the
+// background color - so the frame sits on any material (glass, black,
+// opaque), also when embedded in the notch.
 Item {
     id: box
 
@@ -17,7 +17,7 @@ Item {
 
     readonly property color kante: focused ? ink : line
     readonly property real oben: 8
-    // Luecken in der oberen Kante: [von, bis]
+    // Gaps in the top edge: [from, to]
     readonly property real titelVon: 12
     readonly property real titelBis: title !== "" ? titelVon + titleText.implicitWidth + 12 : titelVon
     readonly property real metaVon: meta !== "" ? width - 12 - metaText.implicitWidth - 12 : width
@@ -25,7 +25,7 @@ Item {
 
     component Linie: Rectangle { color: box.kante }
 
-    // obere Kante in drei Stuecken um Titel und Zusatz herum
+    // top edge in three pieces around the title and extra text
     Linie { x: 0; y: box.oben; width: box.titelVon; height: 1 }
     Linie { x: box.titelBis; y: box.oben; width: Math.max(0, box.metaVon - box.titelBis); height: 1 }
     Linie { x: box.metaBis; y: box.oben; width: Math.max(0, box.width - box.metaBis); height: 1 }

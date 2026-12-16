@@ -1,7 +1,7 @@
 {
     "id": "entpacker",
     "name": "Entpacker",
-    "beschreibung": "Archive entpacken (zip, rar, 7z, tar …) im Terminal-Stil",
+    "beschreibung": "Extract archives (zip, rar, 7z, tar …) in terminal style",
     "ansicht": "Inhalt.qml",
     "groesse": [
         980,

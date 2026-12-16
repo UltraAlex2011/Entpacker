@@ -2,24 +2,24 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Oberflaeche des Entpackers. Ohne Archiv: die neuesten Archive aus
-// ~/Downloads zur Auswahl (oder eins ins Fenster ziehen). Mit Archiv: Inhalt,
-// Zielordner (editierbar), entpacken mit Fortschritt; mit Musik darin
-// zusaetzlich "nach Stopify" (~/.config/stopify/musik/<name>).
+// The Entpacker's interface. Without an archive: the newest archives from
+// ~/Downloads to pick from (or drag one into the window). With an archive:
+// contents, target folder (editable), extract with progress; if it contains
+// music, also "to Stopify" (~/.config/stopify/musik/<name>).
 //
-// Tasten: Enter entpacken, m nach Stopify, o Ordner oeffnen, Esc/q schliessen.
-// Ohne eigenen Grund: den malt der Gastgeber (A-Shell: die Notch).
+// Keys: Enter extract, m to Stopify, o open folder, Esc/q close.
+// No background of its own: the host paints it (A-Shell: the notch).
 Item {
     id: root
 
-    // Vertrag (Werkstatt/Doku/Vertrag.md)
+    // Contract (Werkstatt/Doku/Vertrag.md)
     property bool active: false
     property bool eingebettet: false
-    property string argument: ""          // Archiv beim Oeffnen
+    property string argument: ""          // Archive passed on open
     readonly property string titel: "Entpacker"
     signal closeRequested()
 
-    // Farben der Shell (Stil.qml); "hot" = Fehlerton der Palette, kein fester Wert
+    // The shell's colors (Stil.qml); "hot" = the palette's error tone, no fixed value
     readonly property color bg: Stil.bg
     readonly property color surface: Stil.surface
     readonly property color accent: Stil.accent
@@ -34,10 +34,10 @@ Item {
     readonly property string py: Stil.ordner + "/py"
     readonly property string tool: Stil.ordner + "/entpacker.py"
 
-    // ---- Zustand ---------------------------------------------------------------
+    // ---- State ------------------------------------------------------------------
     property string archive: ""
     property var info: null
-    property string phase: archive ? "laden" : "auswahl"   // auswahl laden bereit entpacken fertig fehler
+    property string phase: archive ? "laden" : "auswahl"   // pick, loading, ready, extracting, done, error
     property string message: ""
     property int done: 0
     property int total: 0
@@ -46,8 +46,8 @@ Item {
     property string target: ""
     property var recent: []
 
-    // Als Funktionen: onArchiveChanged laeuft, bevor abgeleitete Bindungen
-    // nachgezogen sind - load() muss direkt aus dem neuen Pfad rechnen
+    // As functions: onArchiveChanged runs before derived bindings have
+    // caught up - load() has to compute directly from the new path
     function stamm(pfad) {
         return pfad.split("/").pop().replace(/\.(tar\.(gz|bz2|xz|zst)|tgz|tbz2|txz|tzst|zip|rar|7z|tar|gz|bz2|xz|zst|iso|cab|jar|apk)$/i, "");
     }
@@ -59,7 +59,7 @@ Item {
     readonly property string musicTarget: home + "/.config/stopify/musik/" + baseName
 
     onArchiveChanged: load()
-    // Neues Archiv von aussen (Doppelklick); ohne Argument bleibt das alte
+    // New archive from outside (double click); without an argument the old one stays
     onArgumentChanged: if (argument) archive = argument
     onActiveChanged: if (active) forceActiveFocus()
     Component.onCompleted: { if (argument) archive = argument; else search.running = true; }
@@ -74,7 +74,7 @@ Item {
     }
     function extract(dest) {
         if (phase !== "bereit" && phase !== "fertig") return;
-        if (info && info.passwort) { phase = "fehler"; message = "archiv ist passwortgeschützt"; return; }
+        if (info && info.passwort) { phase = "fehler"; message = "archive is password protected"; return; }
         done = 0; total = info ? info.dateien : 0; currentFile = ""; result = "";
         phase = "entpacken";
         worker.command = [py, tool, "entpacken", archive, dest];
@@ -89,7 +89,7 @@ Item {
                 const t = this.text.trim();
                 if (t.startsWith("fehler")) { root.phase = "fehler"; root.message = t.slice(7); return; }
                 try { root.info = JSON.parse(t); root.phase = "bereit"; }
-                catch (e) { root.phase = "fehler"; root.message = "archiv nicht lesbar"; }
+                catch (e) { root.phase = "fehler"; root.message = "archive is not readable"; }
             }
         }
     }
@@ -127,7 +127,7 @@ Item {
         return b + " B";
     }
 
-    // ---- Tastatur ------------------------------------------------------------
+    // ---- Keyboard ------------------------------------------------------------
     focus: true
     Keys.onPressed: event => {
         if (targetInput.activeFocus) return;
@@ -145,7 +145,7 @@ Item {
         event.accepted = true;
     }
 
-    // ---- Bausteine ---------------------------------------------------------------
+    // ---- Building blocks ---------------------------------------------------------------
     component Mono: Text {
         color: root.ink
         font.family: root.mono
@@ -173,7 +173,7 @@ Item {
         TapHandler { onTapped: parent.clicked() }
     }
 
-    // Archiv ins Fenster ziehen
+    // Drag an archive into the window
     DropArea {
         anchors.fill: parent
         onDropped: drop => {
@@ -194,13 +194,13 @@ Item {
 
     Mono {
         x: 16; y: 10
-        text: "󰛫 entpacker"
+        text: "󰛫 extractor"
         color: root.accent
         font.pixelSize: Stil.fs(16)
         font.bold: true
     }
 
-    // ================= Auswahl (ohne Archiv) =======================================
+    // ================= Pick (no archive) ===========================================
     TermBox {
         anchors.fill: parent
         anchors.margins: 12
@@ -214,7 +214,7 @@ Item {
             id: dropHint
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: "archiv ins fenster ziehen · oder unten wählen (enter)"
+            text: "drag an archive into the window · or pick one below (enter)"
             color: root.muted
         }
         ListView {
@@ -243,12 +243,12 @@ Item {
         Mono {
             anchors.centerIn: pickList
             visible: root.recent.length === 0
-            text: "keine archive in ~/Downloads"
+            text: "no archives in ~/Downloads"
             color: root.muted
         }
     }
 
-    // ================= Archiv ======================================================
+    // ================= Archive =====================================================
     Column {
         id: headCol
         visible: root.phase !== "auswahl"
@@ -260,11 +260,11 @@ Item {
             width: parent.width
             color: root.muted
             text: root.info
-                ? root.info.art + " · " + root.info.dateien + " dateien · " + root.size(root.info.groesse)
-                  + " → " + root.size(root.info.entpackt) + " entpackt"
+                ? root.info.art + " · " + root.info.dateien + " files · " + root.size(root.info.groesse)
+                  + " → " + root.size(root.info.entpackt) + " extracted"
                   + (root.info.audio > 0 ? " · 󰝚 " + root.info.audio + " songs" : "")
-                  + (root.info.passwort ? " · 󰌾 passwort" : "")
-                : (root.phase === "laden" ? "lese archiv …" : "")
+                  + (root.info.passwort ? " · 󰌾 password" : "")
+                : (root.phase === "laden" ? "reading archive …" : "")
         }
     }
 
@@ -275,7 +275,7 @@ Item {
         y: headCol.y + headCol.height + 10
         width: parent.width - 24
         height: parent.height - y - footer.height - 24
-        title: " inhalt "
+        title: " contents "
         meta: root.info && root.info.oben ? " 󰉋 " + root.info.oben + "/ " : ""
         line: root.line; ink: root.accent
 
@@ -309,7 +309,7 @@ Item {
         }
     }
 
-    // ================= Ziel + Knoepfe / Fortschritt =================================
+    // ================= Target + buttons / progress =================================
     Column {
         id: footer
         visible: root.phase !== "auswahl"
@@ -323,7 +323,7 @@ Item {
             width: parent.width
             spacing: 10
             visible: root.phase === "bereit" || root.phase === "laden"
-            Mono { anchors.verticalCenter: parent.verticalCenter; text: "ziel"; color: root.muted }
+            Mono { anchors.verticalCenter: parent.verticalCenter; text: "to"; color: root.muted }
             Rectangle {
                 width: parent.width - 40
                 height: 30
@@ -349,7 +349,7 @@ Item {
             }
         }
 
-        // Fortschritt als Textbalken
+        // Progress as a text bar
         Column {
             width: parent.width
             spacing: 4
@@ -366,7 +366,7 @@ Item {
             }
             Mono {
                 width: parent.width
-                text: root.phase === "fertig" ? "󰄬 fertig → " + root.result : root.currentFile
+                text: root.phase === "fertig" ? "󰄬 done → " + root.result : root.currentFile
                 color: root.phase === "fertig" ? root.accent : root.muted
             }
         }
@@ -383,23 +383,23 @@ Item {
             Knopf {
                 visible: root.phase === "bereit"
                 primary: true
-                label: "󰛫 entpacken"
+                label: "󰛫 extract"
                 onClicked: root.extract(root.target)
             }
             Knopf {
                 visible: root.phase === "bereit" && root.info && root.info.audio > 0
-                label: "󰝚 nach stopify (m)"
+                label: "󰝚 to stopify (m)"
                 onClicked: root.extract(root.musicTarget)
             }
             Knopf {
                 visible: root.phase === "fertig"
                 primary: true
-                label: "󰉋 ordner öffnen (o)"
+                label: "󰉋 open folder (o)"
                 onClicked: root.openPath(root.result)
             }
             Knopf {
                 visible: root.phase === "fertig" || root.phase === "fehler"
-                label: "schließen (q)"
+                label: "close (q)"
                 onClicked: root.closeRequested()
             }
         }

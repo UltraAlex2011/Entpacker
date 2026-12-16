@@ -1,7 +1,7 @@
 #!/bin/sh
-# Entpacker als Standardprogramm fuer Archive eintragen (Doppelklick im
-# Dateimanager -> start.sh -> in der Shell oder im eigenen Fenster).
-# Laeuft von "werkstatt.py einrichten" aus, darf beliebig oft laufen.
+# Register the Entpacker as the default program for archives (double click in
+# the file manager -> start.sh -> in the shell or in its own window).
+# Run by "werkstatt.py einrichten", safe to run any number of times.
 HIER="$(dirname "$(realpath "$0")")"
 APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 mkdir -p "$APPS"

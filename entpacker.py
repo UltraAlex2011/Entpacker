@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Arbeitsteil des Entpackers.
+"""Worker part of the Entpacker.
 
-    entpacker.py liste <archiv>              -> eine JSON-Zeile mit dem Inhalt
-    entpacker.py entpacken <archiv> <ziel>   -> Fortschritt, am Ende "fertig <ordner>"
-    entpacker.py suchen <ordner>             -> Archive darin, neueste zuerst (JSON)
+    entpacker.py liste <archive>              -> one JSON line with the contents
+    entpacker.py entpacken <archive> <target> -> progress, finally "fertig <folder>"
+    entpacker.py suchen <folder>              -> archives in it, newest first (JSON)
 
-zip und tar (.gz .bz2 .xz .zst) macht Python selbst, alles andere (rar, 7z,
-iso, cab, ...) bsdtar. Pfade, die aus dem Ziel herausfuehren (../, absolut),
-werden nicht entpackt.
+zip and tar (.gz .bz2 .xz .zst) are handled by Python itself, everything else
+(rar, 7z, iso, cab, ...) by bsdtar. Paths that lead out of the target (../,
+absolute) are not extracted.
 
-<ziel> ist der gewuenschte Ordner. Besteht das Archiv aus genau einem Ordner
-oben, landet dessen Inhalt direkt in <ziel> (kein ziel/ziel/...). Gibt es
-<ziel> schon, wird " (2)", " (3)", ... angehaengt.
+<target> is the desired folder. If the archive consists of exactly one folder
+at the top, its contents land directly in <target> (no target/target/...). If
+<target> already exists, " (2)", " (3)", ... is appended.
 """
 import json
 import os
@@ -36,7 +36,7 @@ def art(path):
 
 
 def eintraege(path):
-    """-> [(name, groesse, ist_ordner)]"""
+    """-> [(name, size, is_folder)]"""
     a = art(path)
     if a == "zip":
         with zipfile.ZipFile(path) as z:
@@ -47,7 +47,7 @@ def eintraege(path):
             return [(m.name.rstrip("/"), m.size, m.isdir()) for m in t.getmembers()], False
     r = subprocess.run(["bsdtar", "-tvf", path], capture_output=True, text=True)
     if r.returncode != 0:
-        raise RuntimeError(r.stderr.strip() or "kein lesbares archiv")
+        raise RuntimeError(r.stderr.strip() or "not a readable archive")
     out = []
     for line in r.stdout.splitlines():
         teile = line.split(None, 8)
@@ -64,13 +64,13 @@ def sicher(name):
 
 
 def oben(liste):
-    """Gemeinsamer oberster Ordner, falls es genau einen gibt."""
+    """Common top-level folder, if there is exactly one."""
     teile = {n.split("/", 1)[0] for n, _, _ in liste if n}
     if len(teile) != 1:
         return None
     kopf = teile.pop()
     if any(n == kopf and not d for n, _, d in liste):
-        return None                  # einzelne Datei, kein Ordner
+        return None                  # single file, not a folder
     return kopf
 
 
@@ -88,8 +88,8 @@ def sag(*teile):
 
 
 def baum(items):
-    """Fehlende Ordner ergaenzen und als Baum sortieren: Ordner vor Dateien,
-    Inhalt direkt unter seinem Ordner."""
+    """Add missing folders and sort as a tree: folders before files,
+    contents directly below their folder."""
     ordner = {n for n, _, d in items if d}
     for n, _, _ in items:
         teile = n.split("/")
@@ -134,7 +134,7 @@ def liste(path):
 def entpacken(path, ziel):
     items, passwort = eintraege(path)
     if passwort:
-        raise RuntimeError("archiv ist passwortgeschuetzt")
+        raise RuntimeError("archive is password protected")
     kopf = oben(items)
     ziel = freier_ordner(os.path.abspath(ziel))
     tmp = ziel + ".entpacken"
@@ -170,8 +170,8 @@ def entpacken(path, ziel):
                     n += 1
                     sag("fortschritt", min(n, gesamt), gesamt, line[2:].strip())
             if p.wait() != 0:
-                raise RuntimeError("bsdtar konnte nicht alles entpacken")
-        # ein einzelner Ordner oben -> dessen Inhalt wird zum Ziel
+                raise RuntimeError("bsdtar could not extract everything")
+        # a single folder at the top -> its contents become the target
         quelle = os.path.join(tmp, kopf) if kopf and os.path.isdir(os.path.join(tmp, kopf)) else tmp
         os.rename(quelle, ziel)
     finally:

@@ -1,27 +1,27 @@
 # Entpacker
 
-Archive entpacken im Terminal-Stil: zip und tar selbst (Python-Standardbibliothek), rar, 7z, iso,
-cab … über `bsdtar`. Pfade, die aus dem Ziel herausführen (`../`, absolut), werden abgelehnt.
-Standardprogramm für Archive (`einrichten.sh` trägt `entpacker.desktop` und die Dateitypen ein).
+Extracts archives in terminal style: zip and tar on its own (Python standard library), rar, 7z, iso,
+cab … via `bsdtar`. Paths that lead out of the target (`../`, absolute) are rejected.
+Default program for archives (`einrichten.sh` registers `entpacker.desktop` and the file types).
 
-- **Ohne Archiv:** die neuesten Archive aus `~/Downloads` zur Auswahl (j/k/↑↓, Enter) oder eins
-  hineinziehen.
-- **Mit Archiv:** Inhalt als Baum, Zielordner (editierbar), Enter entpackt mit Fortschritt, `o` öffnet
-  den Ordner, `m` legt Musik direkt in Stopify ab (`~/.config/stopify/musik/<name>`), Esc/q schließt.
+- **Without an archive:** the newest archives from `~/Downloads` to pick from (j/k/↑↓, Enter), or drag
+  one in.
+- **With an archive:** contents as a tree, target folder (editable), Enter extracts with progress, `o` opens
+  the folder, `m` puts music straight into Stopify (`~/.config/stopify/musik/<name>`), Esc/q closes.
 
-## Aufbau
-- `Inhalt.qml` – Ansicht (Vertrag: [[Vertrag]]), `TermBox.qml` – Rahmen mit Titel in der Kante
-- `entpacker.py` – `liste`, `entpacken`, `suchen`; gestartet über `py`
-- `start.sh <archiv>` – Doppelklick: in der A-Shell erscheint er in der Notch, sonst eigenes Fenster
+## Structure
+- `Inhalt.qml` – the view (contract: [[Vertrag]]), `TermBox.qml` – frame with the title in its edge
+- `entpacker.py` – `liste`, `entpacken`, `suchen`; started via `py`
+- `start.sh <archive>` – double click: in the A-Shell it appears in the notch, otherwise in its own window
 
-## Entscheidungen
-- 13.10.2026 aus der A-Shell herausgelöst (vorher `quickshell/entpacker`, eigene Instanz je Archiv).
-  Eingebettet gibt es eine Ansicht; ein neues Archiv ersetzt das alte.
-- Rahmen mit echter Lücke für Titel und Zusatz statt eines Flickens in Hintergrundfarbe – sonst
-  läge auf Glas ein dunkler Kasten in der Kante.
-- Fehlerfarbe aus der Palette (`m.error`), keine feste Farbe mehr.
+## Decisions
+- 13.10.2026 split out of the A-Shell (previously `quickshell/entpacker`, one instance per archive).
+  Embedded there is one view; a new archive replaces the old one.
+- Frame with a real gap for title and extra text instead of a patch in the background color – otherwise
+  a dark box would sit in the edge on glass.
+- Error color from the palette (`m.error`), no fixed color anymore.
 
-## Prüfen
-Wie beim [[Rezeptbuch]]: `Fenster.qml` als Background-Layer auf DP-2 rendern, mit Test-Archiv als
-`argument`. Fallstrick: `onArchiveChanged` läuft vor den abgeleiteten Bindungen – `load()` rechnet
-den Zielordner deshalb direkt aus dem Pfad (`stamm`, `ordnerVon`).
+## Testing
+Like the [[Rezeptbuch]]: render `Fenster.qml` as a background layer on DP-2, with a test archive as
+`argument`. Pitfall: `onArchiveChanged` runs before the derived bindings – so `load()` computes
+the target folder directly from the path (`stamm`, `ordnerVon`).
